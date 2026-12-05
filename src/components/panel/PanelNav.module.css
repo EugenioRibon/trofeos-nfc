@@ -1,0 +1,19 @@
+.nav {
+  display: flex;
+  gap: var(--space-1);
+}
+.link {
+  padding: var(--space-2) var(--space-3);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  text-decoration: none;
+  color: var(--text-muted);
+}
+.link:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.link[aria-current="page"] {
+  background: var(--text);
+  color: var(--bg);
+}

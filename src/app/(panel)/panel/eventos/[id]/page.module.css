@@ -1,0 +1,32 @@
+.secondaryLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--space-5);
+  border: var(--hairline) solid var(--line-strong);
+  border-radius: 999px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+.listSection {
+  display: grid;
+  gap: var(--space-4);
+}
+.listTitle {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-lg);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+.muted {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+.codes {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-xs);
+}

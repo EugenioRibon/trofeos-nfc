@@ -1,0 +1,17 @@
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--gutter);
+  background: #efe6d8;
+  color: #4a3a1c;
+  font-size: var(--text-sm);
+}
+.bannerLink {
+  color: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+}

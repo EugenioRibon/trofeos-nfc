@@ -1,0 +1,43 @@
+.page {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.videoSection {
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  margin-inline: auto;
+  animation: fade var(--duration-slow) var(--ease-out) 1200ms both;
+}
+
+@media (min-width: 720px) {
+  .videoSection {
+    padding-inline: var(--gutter);
+  }
+}
+
+.noVideo {
+  padding: var(--space-6) var(--gutter);
+  text-align: center;
+  color: var(--text-muted);
+  border-block: var(--hairline) solid var(--line);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-5) var(--gutter) 0;
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videoSection {
+    animation: none;
+  }
+}

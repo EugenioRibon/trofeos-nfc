@@ -1,0 +1,13 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+}
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+.submit {
+  display: flex;
+  justify-content: flex-end;
+}

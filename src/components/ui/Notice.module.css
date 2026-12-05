@@ -1,0 +1,18 @@
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  border: var(--hairline) solid transparent;
+}
+.info {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+.success {
+  background: #e3efe4;
+  color: var(--success);
+}
+.error {
+  background: #f7e1df;
+  color: var(--danger);
+}

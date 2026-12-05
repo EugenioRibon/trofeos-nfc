@@ -1,0 +1,61 @@
+# Infraestructura local: Postgres y almacenamiento S3 (RustFS).
+# Arranque: `docker compose up -d` (lo hace `npm run dev:all`).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: trofeos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: trofeos
+      POSTGRES_PASSWORD: trofeos
+      POSTGRES_DB: trofeos
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      # Crea también la base de datos de pruebas (trofeos_test).
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U trofeos -d trofeos"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # RustFS corre como usuario 10001; el volumen con nombre necesita ese dueño.
+  storage-perms:
+    image: alpine:3.20
+    user: root
+    command: chown -R 10001:10001 /data /logs
+    volumes:
+      - storage-data:/data
+      - storage-logs:/logs
+
+  storage:
+    # Almacenamiento compatible con S3 para desarrollo. Apache 2.0, imagen
+    # fijada. En producción se usa S3, R2 o similar cambiando variables de
+    # entorno (ver docs/decisiones.md).
+    image: rustfs/rustfs:1.0.7
+    container_name: trofeos-storage
+    restart: unless-stopped
+    depends_on:
+      storage-perms:
+        condition: service_completed_successfully
+    environment:
+      RUSTFS_ADDRESS: ":9000"
+      RUSTFS_CONSOLE_ADDRESS: ":9001"
+      RUSTFS_CONSOLE_ENABLE: "true"
+      RUSTFS_ACCESS_KEY: trofeos
+      RUSTFS_SECRET_KEY: trofeos-secret
+      RUSTFS_OBS_LOGGER_LEVEL: error
+      RUSTFS_OBS_LOG_DIRECTORY: /logs
+    ports:
+      - "9000:9000" # API S3
+      - "9001:9001" # Consola web
+    volumes:
+      - storage-data:/data
+      - storage-logs:/logs
+
+volumes:
+  postgres-data:
+  storage-data:
+  storage-logs:

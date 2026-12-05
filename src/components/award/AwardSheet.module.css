@@ -1,0 +1,45 @@
+.sheet {
+  max-width: var(--measure);
+  margin-inline: auto;
+  padding: var(--space-7) var(--gutter) 0;
+  display: grid;
+  gap: var(--space-6);
+}
+
+.citation {
+  margin: 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 300;
+  font-variation-settings:
+    "opsz" 48,
+    "SOFT" 60;
+  font-size: var(--text-xl);
+  line-height: 1.4;
+}
+.citation::before {
+  content: "“";
+  color: var(--accent);
+}
+.citation::after {
+  content: "”";
+  color: var(--accent);
+}
+
+.facts {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  border-top: var(--hairline) solid var(--line);
+}
+.fact {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.fact dd {
+  margin: 0;
+}

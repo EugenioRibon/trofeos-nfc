@@ -1,0 +1,328 @@
+// Esquema de datos. Multiorganizador desde el principio: toda entidad de
+// dominio lleva organizationId para filtrar de forma barata y segura.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Organizaciones y usuarios
+// ---------------------------------------------------------------------------
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  logoKey     String?
+  accentColor String   @default("#B08D57")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users    User[]
+  events   Event[]
+  awards   Award[]
+  media    Media[]
+  stickers Sticker[]
+  batches  StickerBatch[]
+}
+
+enum UserRole {
+  PLATFORM_ADMIN
+  ORG_MEMBER
+}
+
+// Tabla de usuarios compartida con Better Auth (user) más campos propios.
+model User {
+  id             String        @id @default(cuid())
+  name           String
+  email          String        @unique
+  emailVerified  Boolean       @default(false)
+  image          String?
+  role           UserRole      @default(ORG_MEMBER)
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  sessions Session[]
+  accounts Account[]
+
+  @@index([organizationId])
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ---------------------------------------------------------------------------
+// Eventos y premios
+// ---------------------------------------------------------------------------
+
+model Event {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  edition        String?
+  date           DateTime
+  venue          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  sponsors Sponsor[]
+  awards   Award[]
+
+  @@index([organizationId, date])
+}
+
+model Sponsor {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name      String
+  logoKey   String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([eventId, order])
+}
+
+enum AwardStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum AwardVisibility {
+  PUBLIC
+  UNLISTED
+}
+
+model Award {
+  id             String          @id @default(cuid())
+  organizationId String
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  eventId        String
+  event          Event           @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  slug           String          @unique
+  title          String // nombre del premio, p. ej. "Premio a la Trayectoria Jurídica"
+  recipientName  String
+  recipientTitle String? // cargo o entidad del premiado
+  category       String?
+  citation       String? // texto de motivación
+  status         AwardStatus     @default(DRAFT)
+  visibility     AwardVisibility @default(PUBLIC)
+  consentGiven   Boolean         @default(false)
+  consentAt      DateTime?
+  publishedAt    DateTime?
+  order          Int             @default(0)
+  deletedAt      DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  media    Media[]
+  stickers Sticker[]
+  opens    Open[]
+
+  @@index([organizationId])
+  @@index([eventId, order])
+}
+
+// ---------------------------------------------------------------------------
+// Medios
+// ---------------------------------------------------------------------------
+
+enum MediaType {
+  VIDEO
+  PHOTO
+}
+
+enum ProcessingStatus {
+  UPLOADING
+  QUEUED
+  PROCESSING
+  READY
+  FAILED
+}
+
+model Media {
+  id               String           @id @default(cuid())
+  organizationId   String
+  organization     Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  awardId          String
+  award            Award            @relation(fields: [awardId], references: [id], onDelete: Cascade)
+  type             MediaType
+  originalKey      String
+  originalName     String?
+  mimeType         String?
+  sizeBytes        Int?
+  // Claves de las versiones procesadas. Forma validada en src/lib/media/variants.ts
+  variants         Json             @default("{}")
+  posterKey        String?
+  durationSec      Float?
+  width            Int?
+  height           Int?
+  processingStatus ProcessingStatus @default(UPLOADING)
+  processingError  String?
+  order            Int              @default(0)
+  deletedAt        DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([awardId, order])
+  @@index([organizationId])
+}
+
+// ---------------------------------------------------------------------------
+// Pegatinas y aperturas
+// ---------------------------------------------------------------------------
+
+enum StickerStatus {
+  FREE
+  ASSIGNED
+  DISABLED
+}
+
+model StickerBatch {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  label          String?
+  createdAt      DateTime     @default(now())
+
+  stickers Sticker[]
+
+  @@index([organizationId, createdAt])
+}
+
+model Sticker {
+  id             String        @id @default(cuid())
+  code           String        @unique
+  organizationId String
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  awardId        String?
+  award          Award?        @relation(fields: [awardId], references: [id], onDelete: SetNull)
+  batchId        String?
+  batch          StickerBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+  status         StickerStatus @default(FREE)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  opens Open[]
+
+  @@index([organizationId, status])
+  @@index([awardId])
+  @@index([batchId])
+}
+
+enum OpenSource {
+  NFC
+  QR
+}
+
+enum DeviceType {
+  MOBILE
+  TABLET
+  DESKTOP
+  OTHER
+}
+
+enum DeviceOs {
+  IOS
+  ANDROID
+  OTHER
+}
+
+// Apertura de una pegatina. Sin IP ni User-Agent completo: solo tipo de
+// dispositivo y sistema, suficientes para la actividad del organizador.
+model Open {
+  id         String     @id @default(cuid())
+  stickerId  String
+  sticker    Sticker    @relation(fields: [stickerId], references: [id], onDelete: Cascade)
+  awardId    String?
+  award      Award?     @relation(fields: [awardId], references: [id], onDelete: SetNull)
+  occurredAt DateTime   @default(now())
+  source     OpenSource
+  deviceType DeviceType
+  deviceOs   DeviceOs
+
+  @@index([stickerId, occurredAt])
+  @@index([awardId, occurredAt])
+}
+
+// ---------------------------------------------------------------------------
+// Cola de trabajos (procesado de medios) sobre Postgres
+// ---------------------------------------------------------------------------
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
+model Job {
+  id          String    @id @default(cuid())
+  type        String
+  payload     Json
+  status      JobStatus @default(PENDING)
+  attempts    Int       @default(0)
+  maxAttempts Int       @default(3)
+  runAt       DateTime  @default(now())
+  lockedAt    DateTime?
+  lockedBy    String?
+  lastError   String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, runAt])
+}

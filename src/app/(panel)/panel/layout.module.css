@@ -1,0 +1,51 @@
+.shell {
+  min-height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding: var(--space-3) var(--gutter);
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--surface);
+}
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.appName {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  text-decoration: none;
+}
+.orgName {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.user {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.userName {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.main {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+  padding: var(--space-6) var(--gutter) var(--space-9);
+  display: grid;
+  gap: var(--space-6);
+  align-content: start;
+}
+.adminLink {
+  font-size: var(--text-sm);
+  text-decoration: none;
+  color: var(--accent);
+}

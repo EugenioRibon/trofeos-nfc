@@ -1,0 +1,11 @@
+.controls {
+  display: grid;
+  gap: var(--space-3);
+}
+.danger {
+  padding-top: var(--space-3);
+  border-top: var(--hairline) solid var(--line);
+}
+.danger button {
+  color: var(--danger);
+}

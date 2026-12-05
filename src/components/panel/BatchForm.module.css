@@ -1,0 +1,20 @@
+.form {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 10rem 1fr auto;
+  align-items: start;
+}
+.submit {
+  padding-top: 1.6rem;
+}
+.form > :global(p) {
+  grid-column: 1 / -1;
+}
+@media (max-width: 640px) {
+  .form {
+    grid-template-columns: 1fr;
+  }
+  .submit {
+    padding-top: 0;
+  }
+}

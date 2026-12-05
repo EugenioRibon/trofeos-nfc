@@ -1,0 +1,23 @@
+.quick {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  align-items: start;
+}
+.full {
+  grid-column: 1 / -1;
+}
+.batch {
+  display: grid;
+  gap: var(--space-4);
+}
+.batchFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+}
+.preview {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
