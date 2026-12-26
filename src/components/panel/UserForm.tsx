@@ -44,8 +44,8 @@ export function UserForm({
         name="password"
         type="text"
         autoComplete="off"
-        label={labels.password}
-        hint={labels.passwordHint}
+        label={labels.initialPassword}
+        hint={labels.initialPasswordHint}
         required
         minLength={10}
         error={errors["password"]?.[0]}

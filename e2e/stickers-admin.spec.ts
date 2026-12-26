@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ORG_EMAIL, ORG_PASSWORD } from "./fixtures";
-
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@trofeos.local";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "admin-trofeos-2026";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, freshSecret, ORG_EMAIL, ORG_PASSWORD } from "./fixtures";
 
 async function signIn(page: Page, email: string, password: string, next = "/panel") {
   await page.goto(`/acceso?next=${encodeURIComponent(next)}`);
@@ -102,7 +99,7 @@ test("administración: organizaciones y usuarios solo para el administrador", as
   await page.getByRole("link", { name: "Usuarios" }).click();
   await page.getByLabel("Nombre").fill("Usuario e2e");
   await page.getByLabel("Correo electrónico").fill(`e2e-${stamp}@example.org`);
-  await page.getByLabel("Contraseña inicial").fill("contraseña-e2e-123");
+  await page.getByLabel("Contraseña inicial").fill(freshSecret());
   await page.getByLabel("Organización").selectOption({ label: `Org e2e ${stamp}` });
   await page.getByRole("button", { name: "Nuevo usuario" }).click();
   await expect(page.getByText("Usuario creado.")).toBeVisible();

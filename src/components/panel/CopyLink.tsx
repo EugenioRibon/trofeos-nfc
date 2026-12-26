@@ -1,8 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/Button";
 import styles from "./CopyLink.module.css";
+
+const noop = () => () => {};
+/** Origen del navegador; vacío en el servidor para que la hidratación coincida. */
+const useOrigin = () =>
+  useSyncExternalStore(
+    noop,
+    () => window.location.origin,
+    () => "",
+  );
 
 export function CopyLink({
   path,
@@ -14,8 +23,8 @@ export function CopyLink({
   copiedLabel: string;
 }) {
   const [copied, setCopied] = useState(false);
-  const url =
-    typeof window === "undefined" ? path : new URL(path, window.location.origin).toString();
+  const origin = useOrigin();
+  const url = `${origin}${path}`;
   return (
     <div className={styles.row}>
       <code className={styles.url}>{url}</code>

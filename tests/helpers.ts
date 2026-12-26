@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { createEvent } from "@/server/events";
 import { scopeForOrganization, type Scope } from "@/server/scope";
 import type { Storage, StoredObject, ObjectInfo, UploadTarget } from "@/lib/storage";
+import { randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
 
 /** Vacía todas las tablas de dominio y de autenticación. */
@@ -106,4 +107,9 @@ export class MemoryStorage implements Storage {
   async uploadFile(): Promise<void> {
     throw new Error("No implementado en MemoryStorage");
   }
+}
+
+/** Credencial de prueba generada al vuelo: nada literal en el repositorio. */
+export function testSecret(prefix = "prueba"): string {
+  return `${prefix}-${randomBytes(9).toString("base64url")}`;
 }

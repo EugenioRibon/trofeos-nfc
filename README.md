@@ -9,12 +9,11 @@ Estado: **versión 1 completa** (etapas a-f). Pendiente solo lo que exige decisi
 Requisitos: Docker Desktop, Node 22 o 24 (hay `.nvmrc`: `nvm use`) y npm. No hace falta instalar ffmpeg: viene como paquete npm.
 
 ```bash
-cp .env.example .env
 npm install
 npm run dev:all
 ```
 
-`dev:all` levanta Postgres y el almacenamiento S3 (RustFS) con Docker Compose, aplica las migraciones, crea el bucket con CORS, carga los datos de ejemplo si la base está vacía y arranca la web (http://localhost:3000) y el worker de procesado.
+`dev:all` crea el `.env` la primera vez (`npm run env:init`: credenciales locales tomadas de `docker-compose.yml`, secreto de sesión y contraseñas de ejemplo generadas al azar; el repositorio no contiene ninguna credencial), levanta Postgres y el almacenamiento S3 (RustFS) con Docker Compose, aplica las migraciones, crea el bucket con CORS, carga los datos de ejemplo si la base está vacía y arranca la web (http://localhost:3000) y el worker de procesado.
 
 Datos de ejemplo (`npm run db:seed` los recarga): una organización ficticia, "Premios Jurídicos de Madrid, XII edición", cinco premios (cuatro publicados), vídeos y fotos sintéticos, doce pegatinas y aperturas de los últimos 30 días. El seed imprime los enlaces `/t/[codigo]` de las pegatinas asignadas y los accesos:
 
@@ -73,7 +72,7 @@ docker exec trofeos-postgres psql -U trofeos -d trofeos -c 'select "occurredAt",
 
 ## Panel del organizador
 
-Entra en http://localhost:3000/panel con el usuario organizador del seed. Desde ahí:
+Entra en http://localhost:3000/panel con el usuario organizador del seed (contraseña en `SEED_ORG_PASSWORD` de tu `.env`). Desde ahí:
 
 - **Eventos**: crear y editar, con patrocinadores y sus logos.
 - **Premios** de un evento: alta rápida uno a uno o en lote pegando una lista; ficha con subida de vídeo y fotos con progreso, vista previa privada, consentimiento, publicar y despublicar.
@@ -81,7 +80,7 @@ Entra en http://localhost:3000/panel con el usuario organizador del seed. Desde 
 - **Actividad**: aperturas por evento y por premio, con origen (NFC o QR), sistema y dispositivo, y las últimas aperturas.
 - **Organización**: nombre, color de acento y logo que adopta la página pública.
 
-El administrador de la plataforma (`admin@trofeos.local`) gestiona organizaciones y usuarios en http://localhost:3000/admin.
+El administrador de la plataforma (`admin@trofeos.local`, contraseña en `SEED_ADMIN_PASSWORD`) gestiona organizaciones y usuarios en http://localhost:3000/admin.
 
 ## Grabar una pegatina NTAG
 
@@ -135,3 +134,7 @@ Para repetir la medición de rendimiento: compila y arranca producción (`npm ru
 - **Dependencias**: `npm audit` muestra avisos en dependencias solo de desarrollo (CLI de Prisma); revisar antes de desplegar.
 - **Node 22 o 24**: Prisma 7 no admite Node 23 (versión impar sin soporte).
 ```
+
+## Licencia
+
+MIT. Ver [LICENSE](LICENSE).

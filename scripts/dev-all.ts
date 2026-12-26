@@ -1,6 +1,14 @@
-import "dotenv/config";
 import { spawn, execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import net from "node:net";
+import { config as loadEnv } from "dotenv";
+
+// Sin .env todavía: se genera con las credenciales locales antes de leerlo.
+if (!existsSync(".env")) {
+  console.log("▶ no hay .env: generándolo (npm run env:init)");
+  execFileSync("npx", ["tsx", "scripts/env-init.ts"], { stdio: "inherit" });
+}
+loadEnv();
 
 /**
  * Un solo comando para desarrollo: levanta Docker, aplica migraciones,

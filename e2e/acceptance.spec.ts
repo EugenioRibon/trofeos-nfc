@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ORG_EMAIL, ORG_PASSWORD } from "./fixtures";
-
-const ADMIN_EMAIL = process.env.SEED_ADMIN_EMAIL ?? "admin@trofeos.local";
-const ADMIN_PASSWORD = process.env.SEED_ADMIN_PASSWORD ?? "admin-trofeos-2026";
+import { ADMIN_EMAIL, ADMIN_PASSWORD, freshSecret, ORG_EMAIL, ORG_PASSWORD } from "./fixtures";
 
 async function signIn(page: Page, email: string, password: string, next = "/panel") {
   await page.goto(`/acceso?next=${encodeURIComponent(next)}`);
@@ -57,6 +54,7 @@ test("aislamiento entre organizaciones en el panel", async ({ page, browser }) =
 
   // El administrador crea la organización B con un usuario
   const stamp = Date.now();
+  const bSecret = freshSecret();
   const adminContext = await browser.newContext();
   const admin = await adminContext.newPage();
   await signIn(admin, ADMIN_EMAIL, ADMIN_PASSWORD, "/admin/organizaciones/nueva");
@@ -66,7 +64,7 @@ test("aislamiento entre organizaciones en el panel", async ({ page, browser }) =
   await admin.goto("/admin/usuarios");
   await admin.getByLabel("Nombre").fill("Usuario B");
   await admin.getByLabel("Correo electrónico").fill(`b-${stamp}@example.org`);
-  await admin.getByLabel("Contraseña inicial").fill("contraseña-b-12345");
+  await admin.getByLabel("Contraseña inicial").fill(bSecret);
   await admin.getByLabel("Organización").selectOption({ label: `Org B ${stamp}` });
   await admin.getByRole("button", { name: "Nuevo usuario" }).click();
   await expect(admin.getByText("Usuario creado.")).toBeVisible();
@@ -75,7 +73,7 @@ test("aislamiento entre organizaciones en el panel", async ({ page, browser }) =
   // El usuario B no ve nada de A
   const bContext = await browser.newContext();
   const b = await bContext.newPage();
-  await signIn(b, `b-${stamp}@example.org`, "contraseña-b-12345", "/panel/eventos");
+  await signIn(b, `b-${stamp}@example.org`, bSecret, "/panel/eventos");
   await expect(b.getByText("Todavía no hay eventos")).toBeVisible();
   for (const url of [eventUrl, awardUrl, previewUrl]) {
     const r = await b.request.get(url);

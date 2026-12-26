@@ -2,6 +2,7 @@
   "name": "trofeos-nfc",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -9,6 +10,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:all": "tsx scripts/dev-all.ts",
+    "env:init": "tsx scripts/env-init.ts",
     "worker": "tsx worker/index.ts",
     "build": "next build",
     "start": "next start",

@@ -8,8 +8,21 @@ import { promisify } from "node:util";
 const execFileAsync = promisify(execFile);
 const require = createRequire(import.meta.url);
 
-export const ORG_EMAIL = process.env.SEED_ORG_EMAIL ?? "organizador@premiosjuridicos.local";
-export const ORG_PASSWORD = process.env.SEED_ORG_PASSWORD ?? "organizador-2026";
+function required(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Falta ${name} en .env (ejecuta npm run env:init)`);
+  return value;
+}
+
+export const ORG_EMAIL = required("SEED_ORG_EMAIL");
+export const ORG_PASSWORD = required("SEED_ORG_PASSWORD");
+export const ADMIN_EMAIL = required("SEED_ADMIN_EMAIL");
+export const ADMIN_PASSWORD = required("SEED_ADMIN_PASSWORD");
+
+/** Credencial de un solo uso para usuarios creados durante la prueba. */
+export function freshSecret(): string {
+  return `e2e-${Math.random().toString(36).slice(2)}-${Date.now().toString(36)}`;
+}
 
 /** Archivos de prueba generados al vuelo: un vídeo corto y dos fotos. */
 export async function makeFixtures(): Promise<{ video: string; photos: string[] }> {

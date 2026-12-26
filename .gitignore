@@ -48,3 +48,7 @@ next-env.d.ts
 
 # plantilla de entorno sí se versiona
 !.env.example
+
+# paquetes de código para revisión externa
+*.zip
+/notas

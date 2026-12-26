@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { auth } from "@/lib/auth";
 import { createUserInternal } from "@/server/organizations";
-import { createOrganizationWithScope, resetDatabase } from "../helpers";
+import { createOrganizationWithScope, resetDatabase, testSecret } from "../helpers";
+
+const PASS = testSecret();
 
 const BASE = "http://localhost:3000";
 
@@ -23,14 +25,14 @@ describe("autenticación por HTTP", () => {
     await createUserInternal({
       email: "miembro@example.org",
       name: "Miembro",
-      password: "contraseña-larga-123",
+      password: PASS,
       role: "ORG_MEMBER",
       organizationId,
     });
   });
 
   it("inicia sesión, deja cookie y la sesión incluye rol y organización", async () => {
-    const res = await signIn("miembro@example.org", "contraseña-larga-123");
+    const res = await signIn("miembro@example.org", PASS);
     expect(res.status).toBe(200);
     const cookie = res.headers.get("set-cookie") ?? "";
     expect(cookie).toContain("better-auth.session_token");
@@ -45,6 +47,6 @@ describe("autenticación por HTTP", () => {
   it("rechaza contraseñas incorrectas", async () => {
     // La comprobación de origen (403) no se prueba aquí: Better Auth la
     // desactiva en NODE_ENV=test. Se cubre en la prueba de extremo a extremo.
-    expect((await signIn("miembro@example.org", "incorrecta-1234")).status).toBe(401);
+    expect((await signIn("miembro@example.org", `${PASS}-mal`)).status).toBe(401);
   });
 });

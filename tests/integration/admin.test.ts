@@ -8,7 +8,9 @@ import {
   updateOrganization,
 } from "@/server/organizations";
 import type { Scope } from "@/server/scope";
-import { createOrganizationWithScope, resetDatabase } from "../helpers";
+import { createOrganizationWithScope, resetDatabase, testSecret } from "../helpers";
+
+const PASS = testSecret();
 
 const admin: Scope = { userId: "admin", role: "PLATFORM_ADMIN", organizationId: null };
 
@@ -53,14 +55,14 @@ describe("administración de plataforma", () => {
       createUser(admin, {
         email: "m@example.org",
         name: "M",
-        password: "contraseña-larga",
+        password: PASS,
         role: "ORG_MEMBER",
       }),
     ).rejects.toBeInstanceOf(RuleError);
     const user = await createUser(admin, {
       email: "m@example.org",
       name: "M",
-      password: "contraseña-larga",
+      password: PASS,
       role: "ORG_MEMBER",
       organizationId: org.id,
     });
@@ -69,7 +71,7 @@ describe("administración de plataforma", () => {
       createUser(admin, {
         email: "m@example.org",
         name: "M2",
-        password: "contraseña-larga",
+        password: PASS,
         role: "ORG_MEMBER",
         organizationId: org.id,
       }),
@@ -77,7 +79,7 @@ describe("administración de plataforma", () => {
     const platformAdmin = await createUser(admin, {
       email: "a@example.org",
       name: "A",
-      password: "contraseña-larga",
+      password: PASS,
       role: "PLATFORM_ADMIN",
       organizationId: org.id, // se ignora para administradores
     });

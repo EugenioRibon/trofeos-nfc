@@ -47,7 +47,7 @@ export function SignInForm({ next }: { next: string }) {
         id="password"
         name="password"
         type="password"
-        label={t.auth.password}
+        label={t.auth.passwordLabel}
         autoComplete="current-password"
         required
       />
