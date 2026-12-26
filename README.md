@@ -15,14 +15,9 @@ npm run dev:all
 
 `dev:all` crea el `.env` la primera vez (`npm run env:init`: credenciales locales tomadas de `docker-compose.yml`, secreto de sesión y contraseñas de ejemplo generadas al azar; el repositorio no contiene ninguna credencial), levanta Postgres y el almacenamiento S3 (RustFS) con Docker Compose, aplica las migraciones, crea el bucket con CORS, carga los datos de ejemplo si la base está vacía y arranca la web (http://localhost:3000) y el worker de procesado.
 
-Datos de ejemplo (`npm run db:seed` los recarga): una organización ficticia, "Premios Jurídicos de Madrid, XII edición", cinco premios (cuatro publicados), vídeos y fotos sintéticos, doce pegatinas y aperturas de los últimos 30 días. El seed imprime los enlaces `/t/[codigo]` de las pegatinas asignadas y los accesos:
+Datos de ejemplo (`npm run db:seed` los recarga): una organización ficticia, "Premios Jurídicos de Madrid, XII edición", cinco premios (cuatro publicados), vídeos y fotos sintéticos, doce pegatinas y aperturas de los últimos 30 días. El seed imprime los enlaces `/t/[codigo]` de las pegatinas asignadas y los dos accesos de ejemplo: el administrador de plataforma `admin@trofeos.local` y el organizador `organizador@premiosjuridicos.local`. Sus contraseñas se generan al azar en tu `.env` (`SEED_ADMIN_PASSWORD`, `SEED_ORG_PASSWORD`); son usuarios ficticios de desarrollo local.
 
-| Rol                 | Usuario                              | Contraseña           |
-| ------------------- | ------------------------------------ | -------------------- |
-| Admin de plataforma | `admin@trofeos.local`                | `admin-trofeos-2026` |
-| Organizador         | `organizador@premiosjuridicos.local` | `organizador-2026`   |
-
-Consola del almacenamiento: http://localhost:9001 (usuario `trofeos`, contraseña `trofeos-secret`).
+Consola del almacenamiento local: http://localhost:9001, con las credenciales `RUSTFS_*` definidas en `docker-compose.yml` (solo valen para los contenedores de tu máquina).
 
 ### Comandos
 
